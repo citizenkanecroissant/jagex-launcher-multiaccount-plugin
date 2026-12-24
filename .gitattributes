@@ -1,0 +1,4 @@
+# The shell wrapper breaks with CRLF line endings.
+/mvnw text eol=lf
+# The tests look for text in these files, and the jar must be the same on every PC.
+/src/*/resources/** text eol=lf

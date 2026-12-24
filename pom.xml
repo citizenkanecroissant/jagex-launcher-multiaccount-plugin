@@ -1,0 +1,400 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>better.jagexlauncher</groupId>
+  <artifactId>jagex-launcher-multiaccount-plugin</artifactId>
+  <version>0.0.1</version>
+  <packaging>jar</packaging>
+
+  <name>Jagex Launcher Multi-Account Plugin</name>
+  <description>The multi-account feature for the Jagex Launcher patching engine.</description>
+  <url>https://github.com/citizenkanecroissant/jagex-launcher-multiaccount-plugin</url>
+
+  <licenses>
+    <license>
+      <name>The Unlicense</name>
+      <url>https://unlicense.org/</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
+
+  <scm>
+    <connection>scm:git:https://github.com/citizenkanecroissant/jagex-launcher-multiaccount-plugin.git</connection>
+    <developerConnection>scm:git:https://github.com/citizenkanecroissant/jagex-launcher-multiaccount-plugin.git</developerConnection>
+    <url>https://github.com/citizenkanecroissant/jagex-launcher-multiaccount-plugin</url>
+  </scm>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- Fixed timestamp: makes the jar reproducible. -->
+    <project.build.outputTimestamp>2026-01-01T00:00:00Z</project.build.outputTimestamp>
+    <maven.compiler.release>11</maven.compiler.release>
+
+    <main.class>better.jagexlauncher.mca.McaPatcher</main.class>
+    <java.executable>${java.home}/bin/java</java.executable>
+
+    <!-- Options of the developer tasks, given with -D; see README.md. -->
+    <exe>installed</exe>
+    <!-- The launcher for the tests: a channel of Jagex's update server (production, production-last, staging or
+         pre-release), downloaded if needed. -Dexe=<path, installed or channel> replaces it. -->
+    <testLauncher>production</testLauncher>
+    <!-- -DskipTests skips these too. -->
+    <skipLauncherTests>false</skipLauncherTests>
+    <datastoreDir>${project.build.directory}/datastore</datastoreDir>
+
+    <!-- Installed into ~/.m2 by "mvnw install" in jagex-launcher-patching-engine. -->
+    <engine.version>0.0.5</engine.version>
+
+    <!-- The Jagex Launcher that this was tested with, for the launcher's update screen. The release workflow fills it in. -->
+    <testedLauncher.version/>
+
+    <!-- Build plugins: the same versions as in the engine. -->
+    <exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
+    <maven-clean-plugin.version>3.5.0</maven-clean-plugin.version>
+    <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
+    <maven-deploy-plugin.version>3.2.0</maven-deploy-plugin.version>
+    <maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
+    <maven-install-plugin.version>3.2.0</maven-install-plugin.version>
+    <maven-jar-plugin.version>3.5.1</maven-jar-plugin.version>
+    <maven-resources-plugin.version>3.5.0</maven-resources-plugin.version>
+    <maven-site-plugin.version>3.22.0</maven-site-plugin.version>
+    <maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>better.jagexlauncher</groupId>
+      <artifactId>launcher-patcher</artifactId>
+      <version>${engine.version}</version>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <finalName>multiaccount-plugin-${project.version}</finalName>
+
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.codehaus.mojo</groupId>
+          <artifactId>exec-maven-plugin</artifactId>
+          <version>${exec-maven-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-clean-plugin</artifactId>
+          <version>${maven-clean-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>${maven-compiler-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-deploy-plugin</artifactId>
+          <version>${maven-deploy-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-enforcer-plugin</artifactId>
+          <version>${maven-enforcer-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-install-plugin</artifactId>
+          <version>${maven-install-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-jar-plugin</artifactId>
+          <version>${maven-jar-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-resources-plugin</artifactId>
+          <version>${maven-resources-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-site-plugin</artifactId>
+          <version>${maven-site-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <version>${maven-surefire-plugin.version}</version>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-enforcer-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>enforce-build-environment</id>
+            <goals>
+              <goal>enforce</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <requireMavenVersion>
+                  <version>[3.9,4)</version>
+                </requireMavenVersion>
+                <requireJavaVersion>
+                  <version>[11,)</version>
+                  <message>This build needs JDK 11 or newer. Check JAVA_HOME.</message>
+                </requireJavaVersion>
+                <banDuplicatePomDependencyVersions/>
+                <dependencyConvergence/>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <configuration>
+          <archive>
+            <manifest>
+              <mainClass>${main.class}</mainClass>
+            </manifest>
+            <manifestEntries>
+              <Implementation-Version>${project.version}</Implementation-Version>
+              <Tested-Launcher>${testedLauncher.version}</Tested-Launcher>
+              <!-- For the installer's list, which does not run the plugin. -->
+              <Plugin-Id>mca</Plugin-Id>
+              <Plugin-Name>Multi-account</Plugin-Name>
+              <Plugin-Description>Switch between your Jagex accounts in the launcher</Plugin-Description>
+            </manifestEntries>
+          </archive>
+        </configuration>
+      </plugin>
+      <!-- Developer tasks, listed in README.md: mvnw compile exec:exec@<id>. Those with a phase are tests on a launcher,
+           which is only read; verify and install run them too, unless -DskipLauncherTests. -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <configuration>
+          <executable>${java.executable}</executable>
+        </configuration>
+        <executions>
+          <!-- Reports which multi-account markers the launcher has; read-only. -->
+          <execution>
+            <id>verifyMca</id>
+            <configuration>
+              <arguments>
+                <argument>-classpath</argument>
+                <classpath/>
+                <argument>${main.class}</argument>
+                <argument>verify</argument>
+                <argument>${exe}</argument>
+              </arguments>
+            </configuration>
+          </execution>
+          <!-- CHANGES the launcher, unless it already has the markers. -->
+          <execution>
+            <id>installMca</id>
+            <configuration>
+              <arguments>
+                <argument>-classpath</argument>
+                <classpath/>
+                <argument>${main.class}</argument>
+                <argument>install</argument>
+                <argument>${exe}</argument>
+              </arguments>
+            </configuration>
+          </execution>
+          <!-- CHANGES the launcher without that check. -->
+          <execution>
+            <id>patchLauncher</id>
+            <configuration>
+              <arguments>
+                <argument>-classpath</argument>
+                <classpath/>
+                <argument>${main.class}</argument>
+                <argument>patch</argument>
+                <argument>${exe}</argument>
+              </arguments>
+            </configuration>
+          </execution>
+          <!-- Decrypts the launcher and extracts its files. -->
+          <execution>
+            <id>dumpLauncher</id>
+            <phase>pre-integration-test</phase>
+            <goals>
+              <goal>exec</goal>
+            </goals>
+            <configuration>
+              <skip>${skipLauncherTests}</skip>
+              <arguments>
+                <argument>-classpath</argument>
+                <classpath/>
+                <argument>better.jagexlauncher.launcher.LauncherPatcher</argument>
+                <argument>dump</argument>
+                <argument>${testLauncher}</argument>
+                <argument>${datastoreDir}</argument>
+              </arguments>
+            </configuration>
+          </execution>
+          <!-- Applies the rules twice to the extracted page. Needs test-compile instead of compile. -->
+          <execution>
+            <id>buildPatchedBundle</id>
+            <phase>pre-integration-test</phase>
+            <goals>
+              <goal>exec</goal>
+            </goals>
+            <configuration>
+              <skip>${skipLauncherTests}</skip>
+              <classpathScope>test</classpathScope>
+              <arguments>
+                <argument>-classpath</argument>
+                <classpath/>
+                <argument>better.jagexlauncher.mca.McaHarness</argument>
+                <argument>${datastoreDir}</argument>
+                <argument>${project.build.directory}/mcatest/index-patched.js</argument>
+              </arguments>
+            </configuration>
+          </execution>
+          <!-- Checks the syntax of the whole patched page; the Node tests only use parts of it. -->
+          <execution>
+            <id>nodeCheck</id>
+            <phase>integration-test</phase>
+            <goals>
+              <goal>exec</goal>
+            </goals>
+            <configuration>
+              <skip>${skipLauncherTests}</skip>
+              <executable>node</executable>
+              <arguments>
+                <argument>--check</argument>
+                <argument>${project.build.directory}/mcatest/index-patched.js</argument>
+              </arguments>
+            </configuration>
+          </execution>
+          <!-- Runs the Node behaviour tests on the patched page. -->
+          <execution>
+            <id>nodeTest</id>
+            <phase>integration-test</phase>
+            <goals>
+              <goal>exec</goal>
+            </goals>
+            <configuration>
+              <skip>${skipLauncherTests}</skip>
+              <executable>node</executable>
+              <arguments>
+                <argument>--test</argument>
+                <argument>src/test/resources/js/test-*.js</argument>
+              </arguments>
+            </configuration>
+          </execution>
+          <!-- Copies the page with other short names, as a new launcher version can have. -->
+          <execution>
+            <id>renamePage</id>
+            <phase>integration-test</phase>
+            <goals>
+              <goal>exec</goal>
+            </goals>
+            <configuration>
+              <skip>${skipLauncherTests}</skip>
+              <executable>node</executable>
+              <arguments>
+                <argument>--expose-internals</argument>
+                <argument>src/test/resources/js/rename-page.js</argument>
+                <argument>${datastoreDir}</argument>
+                <argument>${project.build.directory}/renamed/assets/index-renamed.js</argument>
+              </arguments>
+            </configuration>
+          </execution>
+          <!-- Applies the rules to that copy. -->
+          <execution>
+            <id>buildRenamedBundle</id>
+            <phase>integration-test</phase>
+            <goals>
+              <goal>exec</goal>
+            </goals>
+            <configuration>
+              <skip>${skipLauncherTests}</skip>
+              <classpathScope>test</classpathScope>
+              <arguments>
+                <argument>-classpath</argument>
+                <classpath/>
+                <argument>better.jagexlauncher.mca.McaHarness</argument>
+                <argument>${project.build.directory}/renamed</argument>
+                <argument>${project.build.directory}/renamed/index-patched.js</argument>
+              </arguments>
+            </configuration>
+          </execution>
+          <!-- Checks that the rules only use names that exist in that copy. -->
+          <execution>
+            <id>checkRenamedNames</id>
+            <phase>integration-test</phase>
+            <goals>
+              <goal>exec</goal>
+            </goals>
+            <configuration>
+              <skip>${skipLauncherTests}</skip>
+              <executable>node</executable>
+              <arguments>
+                <argument>--expose-internals</argument>
+                <argument>src/test/resources/js/check-names.js</argument>
+                <argument>${project.build.directory}/renamed/assets/index-renamed.js</argument>
+                <argument>${project.build.directory}/renamed/index-patched.js</argument>
+              </arguments>
+            </configuration>
+          </execution>
+          <!-- Applies the rules to pages with one text or field name changed, and counts how often that breaks them. -->
+          <execution>
+            <id>changePages</id>
+            <phase>integration-test</phase>
+            <goals>
+              <goal>exec</goal>
+            </goals>
+            <configuration>
+              <skip>${skipLauncherTests}</skip>
+              <classpathScope>test</classpathScope>
+              <arguments>
+                <argument>-classpath</argument>
+                <classpath/>
+                <argument>better.jagexlauncher.mca.ChangedPages</argument>
+                <argument>${datastoreDir}</argument>
+                <!-- At most this many may break them. -->
+                <argument>3</argument>
+              </arguments>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+
+  <profiles>
+    <profile>
+      <id>given-launcher</id>
+      <activation>
+        <property>
+          <name>exe</name>
+        </property>
+      </activation>
+      <properties>
+        <testLauncher>${exe}</testLauncher>
+      </properties>
+    </profile>
+    <profile>
+      <id>skip-launcher-tests</id>
+      <activation>
+        <property>
+          <name>skipTests</name>
+        </property>
+      </activation>
+      <properties>
+        <skipLauncherTests>true</skipLauncherTests>
+      </properties>
+    </profile>
+  </profiles>
+</project>

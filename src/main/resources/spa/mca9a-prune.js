@@ -1,0 +1,3 @@
+await(async()=>{try{%%SESS%%window.__mcaSess.del($1.accountId);const tc=x=>{try{return JSON.parse(atob(x.idToken.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).sub}catch(i){return String(x.refreshToken)}};
+await window.__mca.change(s=>{if(!s)return;const keep=s.credentialsList.filter(x=>tc(x)!==$1.accountId);return{credentialsList:keep,gameSessionId:keep.length?(window.__mcaSess.get(tc(keep[0]))||{}).sessionId||null:null}});
+if(window.__mca.forget)window.__mca.forget($1.accountId)}catch(i){}})()/*mca9a*/,

@@ -1,0 +1,95 @@
+# Builds the plugin with the engine. Only for pull requests and main, not for every push.
+# Changes in only texts (.md) are not built. By hand it builds any branch.
+#
+# Only when the engine is in a private repository, this needs the Actions secret
+# ENGINE_READ_TOKEN: a fine-grained token with read-only "Contents" access to it.
+name: build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  pull_request:
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request replaces a build that is still running.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+# mvnw.cmd, not mvnw: without unzip, as on these runners, mvnw downloads another Maven archive than the
+# one whose checksum is in maven-wrapper.properties.
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Look whether the engine can be read
+        env:
+          ENGINE_READ_TOKEN: ${{ secrets.ENGINE_READ_TOKEN }}
+          ENGINE: ${{ github.repository_owner }}/jagex-launcher-patching-engine
+          GIT_TERMINAL_PROMPT: "0"
+        run: |
+          if [ -z "$ENGINE_READ_TOKEN" ] && ! git -c credential.helper= ls-remote "https://github.com/$ENGINE" HEAD; then
+            echo "::error::$ENGINE is not public, and the Actions secret ENGINE_READ_TOKEN is not set; see the start of build.yml."
+            exit 1
+          fi
+
+      # No later step uses Git, so the tokens are not kept for the build to read.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # The engine branch with the same name, so that changes spanning both repos are built together.
+      - name: Check out the engine (same branch)
+        id: engine-branch
+        continue-on-error: true
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/jagex-launcher-patching-engine
+          # In a pull request, the branch that it wants to merge.
+          ref: ${{ github.head_ref || github.ref_name }}
+          token: ${{ secrets.ENGINE_READ_TOKEN || github.token }}
+          path: engine
+          persist-credentials: false
+
+      - name: Check out the engine (default branch)
+        if: steps.engine-branch.outcome == 'failure'
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/jagex-launcher-patching-engine
+          token: ${{ secrets.ENGINE_READ_TOKEN || github.token }}
+          path: engine
+          persist-credentials: false
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      # The launcher tests run parts of the changed page in it.
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Install the engine
+        working-directory: engine
+        # The builds after this use the engine of that version, also when pom.xml still names the one before.
+        run: |
+          ./mvnw.cmd -B -ntp clean install -DskipTests
+          version="$(sed -n 's:^  <version>\([0-9.]*\)</version>.*:\1:p' pom.xml)"
+          [ -n "$version" ] || { echo "::error::The engine's pom.xml has no version."; exit 1; }
+          echo "MAVEN_ARGS=-Dengine.version=$version" >> "$GITHUB_ENV"
+
+      - name: Build
+        run: ./mvnw.cmd -B -ntp clean verify

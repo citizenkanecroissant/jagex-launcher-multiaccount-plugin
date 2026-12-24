@@ -1,0 +1,142 @@
+# Makes a draft release of this plugin, started by hand. Raise the version in pom.xml first. Nobody sees the draft until
+# you publish it. See docs/RULESET_RELEASE.md of the engine.
+#
+# First runs all tests on the current and the previous launcher.
+#
+# Signs with the Actions secret BETTERJAGEXLAUNCHER_CHANNEL_PRIVATE_KEY, made with newSigningKey. Reads the engine as
+# build.yml does.
+name: release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Both kinds of release change the same manifest.
+concurrency:
+  group: release
+
+# mvnw.cmd, not mvnw: without unzip, as on these runners, mvnw downloads another Maven archive than the
+# one whose checksum is in maven-wrapper.properties.
+jobs:
+  # In another job than the signing, because these tests run code from the launcher's page.
+  test:
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        channel: [production, production-last]
+    runs-on: windows-latest
+    timeout-minutes: 20
+    outputs:
+      launcher: ${{ steps.launcher.outputs.version }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check out the engine
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/jagex-launcher-patching-engine
+          token: ${{ secrets.ENGINE_READ_TOKEN || github.token }}
+          path: engine
+          persist-credentials: false
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      # The launcher tests run parts of the changed page in it.
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Install the engine
+        working-directory: engine
+        # The builds after this use the engine of that version, also when pom.xml still names the one before.
+        run: |
+          ./mvnw.cmd -B -ntp clean install -DskipTests
+          version="$(sed -n 's:^  <version>\([0-9.]*\)</version>.*:\1:p' pom.xml)"
+          [ -n "$version" ] || { echo "::error::The engine's pom.xml has no version."; exit 1; }
+          echo "MAVEN_ARGS=-Dengine.version=$version" >> "$GITHUB_ENV"
+
+      - name: Build and test on ${{ matrix.channel }}
+        run: ./mvnw.cmd -B -ntp clean verify "-Dexe=${{ matrix.channel }}"
+
+      - name: Remember which launcher was tested
+        id: launcher
+        if: matrix.channel == 'production'
+        run: |
+          version="$(bash engine/src/main/scripts/tested-launcher.sh)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: test
+    # On GitHub, this environment can ask for approval and keep the key; see docs/RULESET_RELEASE.md of the engine.
+    environment: release
+    runs-on: windows-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # For the release script. The engine's default branch, never another.
+      - name: Check out the engine
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/jagex-launcher-patching-engine
+          token: ${{ secrets.ENGINE_READ_TOKEN || github.token }}
+          path: engine
+          persist-credentials: false
+
+      - name: Check whether a release can be made
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BETTERJAGEXLAUNCHER_CHANNEL_PRIVATE_KEY: ${{ secrets.BETTERJAGEXLAUNCHER_CHANNEL_PRIVATE_KEY }}
+        run: bash engine/src/main/scripts/release.sh check
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install the engine
+        working-directory: engine
+        # The builds after this use the engine of that version, also when pom.xml still names the one before.
+        run: |
+          ./mvnw.cmd -B -ntp clean install -DskipLauncherTests
+          version="$(sed -n 's:^  <version>\([0-9.]*\)</version>.*:\1:p' pom.xml)"
+          [ -n "$version" ] || { echo "::error::The engine's pom.xml has no version."; exit 1; }
+          echo "MAVEN_ARGS=-Dengine.version=$version" >> "$GITHUB_ENV"
+
+      # The launcher's update screen shows which launcher this was tested with.
+      - name: Build
+        env:
+          LAUNCHER: ${{ needs.test.outputs.launcher }}
+        run: |
+          [[ "$LAUNCHER" =~ ^[0-9]+(\.[0-9]+)+$ ]] || { echo "::error::The tests did not say which launcher they used."; exit 1; }
+          ./mvnw.cmd -B -ntp clean verify -DskipLauncherTests "-DtestedLauncher.version=$LAUNCHER"
+
+      # Only this step and the check above get the key and a token that can write.
+      - name: Make the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BETTERJAGEXLAUNCHER_CHANNEL_PRIVATE_KEY: ${{ secrets.BETTERJAGEXLAUNCHER_CHANNEL_PRIVATE_KEY }}
+        run: bash engine/src/main/scripts/release.sh publishComponent target/multiaccount-plugin-*.jar

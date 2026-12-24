@@ -1,0 +1,295 @@
+{
+  "schemaVersion": 1,
+  "rulesetVersion": 5,
+  "comment": "The changes to the launcher's page, applied in this order. The patterns avoid names that the launcher's build changes. {{switchLabel}} and {{switchTestId}} come from mca.properties. \"names\" are found first; docs/RULESET_RELEASE.md of the engine explains them.",
+  "names": {
+    "dispatch": [
+      "const\\{dispatch:([\\w$]+),getState:[\\w$]+\\}=",
+      "([\\w$]+)\\([\\w$]+\\(\\{eventWorkflow:"
+    ],
+    "getState": [
+      "const\\{dispatch:[\\w$]+,getState:([\\w$]+)\\}=",
+      "eventWorkflow:[\\w$]+,replace:[\\w$]+\\}\\)\\);const [\\w$]+=[\\w$]+\\(([\\w$]+)\\(\\)\\)"
+    ],
+    "env": [
+      "Received credentials for account \\$\\{[\\w$]+\\}`\\);const [\\w$]+=([\\w$]+)\\.environment",
+      "([\\w$]+)\\.environment,\\{credentialsList:",
+      "environment:([\\w$]+)\\.environment,flow:\"launcher\""
+    ],
+    "receiveCredentials": [
+      "([\\w$]+)=\\([\\w$]+,[\\w$]+\\)=>async [\\w$]+=>\\{[\\w$]+\\(`Received credentials for account",
+      "await [\\w$]+\\(([\\w$]+)\\([\\w$]+,[\\w$]+\\)\\),[\\w$]+&&[\\w$]+\\([\\w$]+\\(\\{sessionId:"
+    ],
+    "loadCredentials": [
+      "([\\w$]+)\\([\\w$]+\\)\\{[\\w$]+\\(\"Loading managed credentials",
+      {"pattern": "const ([\\w$]+)=await ([\\w$]+)\\([\\w$]+\\);if\\(\\1===null\\)\\{[\\w$]+\\(\"Persisted credentials were absent", "group": 2},
+      {"pattern": "const ([\\w$]+)=await ([\\w$]+)\\([\\w$]+\\);if\\(\\1===null\\)\\{[\\w$]+\\(\"[^\"]*\"\\),[\\w$]+\\([\\w$]+\\(\\)\\);return\\}for\\(const [\\w$]+ of \\1\\.credentialsList\\)", "group": 2}
+    ],
+    "saveCredentials": [
+      "([\\w$]+)\\([\\w$]+,[\\w$]+\\)\\{[\\w$]+\\(`Saving ",
+      "([\\w$]+)\\([\\w$]+\\.environment,\\{credentialsList:"
+    ],
+    "logout": [
+      "([\\w$]+)=[\\w$]+=>async\\([\\w$]+,[\\w$]+\\)=>\\{[\\w$]+\\(`Logging out of account",
+      "\\blogout:([\\w$]+),logoutAllEnvironments:"
+    ],
+    "checkSession": [
+      "([\\w$]+)\\([\\w$]+,[\\w$]+\\)\\{switch\\(await [\\w$]+\\([\\w$]+,[\\w$]+\\)\\)",
+      {"pattern": "=[\\w$]+\\.gameSessionId;([\\w$]+)&&await ([\\w$]+)\\(\\1,", "group": 2}
+    ],
+    "startSignIn": [
+      "\\bstartAuthFlow:([\\w$]+)",
+      "[\\w$]+\\.dispatch\\(([\\w$]+)\\(\\{isInitialAuth:"
+    ],
+    "updateCharacters": [
+      "\\bupdateCharacters:([\\w$]+)",
+      "([\\w$]+)=\\([\\w$]+,[\\w$]+=\"uncached\"\\)=>async [\\w$]+=>\\{"
+    ],
+    "updateAccountName": [
+      "\\bupdateJagexAccountName:([\\w$]+)",
+      "([\\w$]+)=\\([\\w$]+,[\\w$]+\\)=>async\\([\\w$]+,[\\w$]+\\)=>\\{[\\w$]+\\.debug\\(\"[^\"]*Fetching account name and updating state\""
+    ],
+    "refreshTokens": [
+      "async function ([\\w$]+)\\([\\w$]+,[\\w$]+\\)\\{return [\\w$]+\\(\"Getting valid tokens\"",
+      {"pattern": "const ([\\w$]+)=await ([\\w$]+)\\([\\w$]+,[\\w$]+\\),\\{accountId:[\\w$]+\\}=[\\w$]+\\(\\1\\.idToken\\)", "group": 2}
+    ],
+    "receivedSession": [
+      "\\breceivedGameSessionCredentials:([\\w$]+)",
+      "&&[\\w$]+\\(([\\w$]+)\\(\\{sessionId:"
+    ],
+    "fetchAccountName": [
+      "async function ([\\w$]+)\\([\\w$]+,[\\w$]+,[\\w$]+\\)\\{const [\\w$]+=\\{identifier:[\\w$]+\\},[\\w$]+=await [\\w$]+\\([\\w$]+\\([\\w$]+,[\\w$]+\\),\"Jagex Account Name\"",
+      "updating state\"\\);try\\{const [\\w$]+=await ([\\w$]+)\\([\\w$]+,[\\w$]+,[\\w$]+\\.environment\\)"
+    ],
+    "sessionUrl": [
+      "([\\w$]+)\\([\\w$]+,[\\w$]+,[\\w$]+,[\\w$]+\\)\\{const [\\w$]+=\\{id_token_hint:",
+      "\\.location\\.href=([\\w$]+)\\([\\w$]+\\.credentials\\.idToken"
+    ],
+    "signInStarted": [
+      "\\bauthFlowStarted:([\\w$]+)",
+      "[\\w$]+\\(([\\w$]+)\\(\\{id:[\\w$]+,verifier:[\\w$]+\\}\\)\\)"
+    ],
+    "waitForSession": [
+      "\\bwaitForGameSessionId:([\\w$]+)",
+      "[\\w$]+\\(([\\w$]+)\\(\\{id:[\\w$]+,verifier:[\\w$]+,nonce:[\\w$]+\\}\\)\\)"
+    ],
+    "popupOpened": {"optional": true, "find": [
+        "\\bauthWindowOpened:([\\w$]+),authWindowClosed:",
+        "return\\}[\\w$]+\\(([\\w$]+)\\(\\)\\);try\\{[\\w$]+\\.focus\\(\\)"
+    ]},
+    "popupClosed": {"optional": true, "find": [
+        "\\bauthWindowOpened:[\\w$]+,authWindowClosed:([\\w$]+)",
+        "[\\w$]+\\.close\\(\\),[\\w$]+\\(([\\w$]+)\\(\\)\\),[\\w$]+\\.isInitialAuth&&"
+    ]},
+    "randomState": [
+      "function ([\\w$]+)\\(\\)\\{const [\\w$]+=\"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\",",
+      {"pattern": ",([\\w$]+)=([\\w$]+)\\(\\),([\\w$]+)=([\\w$]+)\\(\\);[\\w$]+\\([\\w$]+\\(\\{id:\\1,verifier:\\3\\}", "group": 2}
+    ],
+    "randomVerifier": [
+      "function ([\\w$]+)\\(\\)\\{const [\\w$]+=\"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-\\._~\"",
+      {"pattern": ",([\\w$]+)=([\\w$]+)\\(\\),([\\w$]+)=([\\w$]+)\\(\\);[\\w$]+\\([\\w$]+\\(\\{id:\\1,verifier:\\3\\}", "group": 4}
+    ],
+    "randomNonce": [
+      "function ([\\w$]+)\\(\\)\\{return btoa\\(globalThis\\.crypto\\.randomUU[\\w$]+\\(\\)\\)\\}",
+      {"pattern": ",([\\w$]+)=([\\w$]+)\\(\\);[\\w$]+\\.location\\.href=[\\w$]+\\([^()]*,\\1,", "group": 2}
+    ],
+    "signInUrl": {"optional": true, "find": [
+        "function ([\\w$]+)\\(\\{authMethod:[\\w$]+,loginType:[\\w$]+,environment:[\\w$]+,flow:[\\w$]+,pkceState:[\\w$]+,pkceCodeVerifier:[\\w$]+,openIdConfig:",
+        "=([\\w$]+)\\(\\{authMethod:[\\w$]+,loginType:[\\w$]+,environment:[\\w$]+\\.environment,flow:\"launcher\",pkceState:[\\w$]+,pkceCodeVerifier:[\\w$]+,openIdConfig:"
+    ]},
+    "authMethod": {"optional": true, "find": [
+        "authMethod:([\\w$]+),loginType:[\\w$]+,environment:[\\w$]+\\.environment,flow:\"launcher\"",
+        "const [\\w$]+=await [\\w$]+\\(\\),[\\w$]+=[\\w$]+\\(\\{authMethod:([\\w$]+),"
+    ]},
+    "loginType": {"optional": true, "find": [
+        "authMethod:[\\w$]+,loginType:([\\w$]+),environment:[\\w$]+\\.environment,flow:\"launcher\"",
+        "loginType:([\\w$]+),environment:[\\w$]+\\.environment,flow:\"web\""
+    ]},
+    "signInStatus": {"optional": true, "find": [
+        "([\\w$]+)=([\\w$]+)=>\\2\\.auth\\.authFlowStatus\\b",
+        {"pattern": "([\\w$]+)=([\\w$]+)\\([\\w$]+\\(\\)\\),[\\w$]+=[\\w$]+\\([\\w$]+\\(\\)\\);if\\(\\1!==[\\w$]+\\.WAITING_FOR_GAME_SESSION_[\\w$]+", "group": 2}
+    ]},
+    "signInStates": {"optional": true, "find": [
+        "var ([\\w$]+)=\\(([\\w$]+)=>\\(\\2\\.CAN_START=\"can_start\"",
+        "===([\\w$]+)\\.FETCH_GAME_SESSION_[\\w$]+"
+    ]},
+    "characterCache": [
+      "const ([\\w$]+)=new [\\w$]+\\(\"gameSessionService\\[characters\\]\"",
+      "([\\w$]+)\\.set\\([\\w$]+\\([\\w$]+\\),Promise\\.resolve\\("
+    ],
+    "jagexAccount": [
+      "([\\w$]+)=([\\w$]+)=>\\2\\.accounts\\.jagexAccount\\b(?!\\.)",
+      {"pattern": "Detected game was attempting to launch, retriggering launch flow\"\\);const [\\w$]+=([\\w$]+)\\(([\\w$]+)\\.getState\\(\\)\\),[\\w$]+=([\\w$]+)\\(\\2\\.getState\\(\\)\\),[\\w$]+=([\\w$]+)\\(\\2\\.getState\\(\\)\\);setTimeout\\(\\(\\)=>\\{([\\w$]+)\\([\\s\\S]{0,200}?\\)\\},([\\w$]+)\\)", "group": 4}
+    ],
+    "launchOptions": [
+      "Detected game was attempting to launch, retriggering launch flow\"\\);const [\\w$]+=([\\w$]+)\\(([\\w$]+)\\.getState\\(\\)\\),[\\w$]+=([\\w$]+)\\(\\2\\.getState\\(\\)\\),[\\w$]+=([\\w$]+)\\(\\2\\.getState\\(\\)\\);setTimeout\\(\\(\\)=>\\{([\\w$]+)\\([\\s\\S]{0,200}?\\)\\},([\\w$]+)\\)",
+      "\\{gameClientEnv:[\\w$]+\\}=([\\w$]+)\\([\\w$]+\\(\\)\\)"
+    ],
+    "gameChannel": [
+      {"pattern": "Detected game was attempting to launch, retriggering launch flow\"\\);const [\\w$]+=([\\w$]+)\\(([\\w$]+)\\.getState\\(\\)\\),[\\w$]+=([\\w$]+)\\(\\2\\.getState\\(\\)\\),[\\w$]+=([\\w$]+)\\(\\2\\.getState\\(\\)\\);setTimeout\\(\\(\\)=>\\{([\\w$]+)\\([\\s\\S]{0,200}?\\)\\},([\\w$]+)\\)", "group": 3},
+      {"pattern": "const ([\\w$]+)=([\\w$]+)\\([\\w$]+\\(\\)\\);if\\([\\w$]+=[\\w$]+\\(\\1\\.currentChannel", "group": 2}
+    ],
+    "startGame": [
+      {"pattern": "Detected game was attempting to launch, retriggering launch flow\"\\);const [\\w$]+=([\\w$]+)\\(([\\w$]+)\\.getState\\(\\)\\),[\\w$]+=([\\w$]+)\\(\\2\\.getState\\(\\)\\),[\\w$]+=([\\w$]+)\\(\\2\\.getState\\(\\)\\);setTimeout\\(\\(\\)=>\\{([\\w$]+)\\([\\s\\S]{0,200}?\\)\\},([\\w$]+)\\)", "group": 5},
+      "\\?\\(\\)=>\\{([\\w$]+)\\([\\w$]+,[\\w$]+,\\{\\.\\.\\.[\\w$]+,updateOnly:"
+    ],
+    "retryDelay": [
+      {"pattern": "Detected game was attempting to launch, retriggering launch flow\"\\);const [\\w$]+=([\\w$]+)\\(([\\w$]+)\\.getState\\(\\)\\),[\\w$]+=([\\w$]+)\\(\\2\\.getState\\(\\)\\),[\\w$]+=([\\w$]+)\\(\\2\\.getState\\(\\)\\);setTimeout\\(\\(\\)=>\\{([\\w$]+)\\([\\s\\S]{0,200}?\\)\\},([\\w$]+)\\)", "group": 6},
+      "\\.LAUNCHING&&setTimeout\\(\\(\\)=>[\\w$]+\\([\\w$]+\\(\\{gameClientId:[\\w$]+\\.clientId,status:[\\w$]+\\.PLAYABLE\\}\\)\\),([\\w$]+)\\)"
+    ],
+    "currentClient": [
+      {"pattern": "const ([\\w$]+)=([\\w$]+)\\([\\w$]+\\.getState\\(\\)\\),[\\w$]+=[\\w$]+\\.getGameClientConfig\\(\\1\\.clientId\\)", "group": 2},
+      {"pattern": "const ([\\w$]+)=([\\w$]+)\\([\\w$]+\\(\\)\\);\\1\\.status===[\\w$]+\\.LAUNCHING&&setTimeout", "group": 2}
+    ],
+    "clientStates": [
+      "\\.status===([\\w$]+)\\.LAUNCHING&&setTimeout",
+      "\\.status===([\\w$]+)\\.LAUNCHING\\)\\{[\\s\\S]{0,300}?Detected game was attempting to launch"
+    ]
+  },
+  "rules": [
+    {
+      "id": "switch-jagex-item",
+      "marker": "{{switchTestId}}",
+      "pattern": "\\{label:[^{}]*?,testId:\"header-dropdown-item-logout\",onClick:([\\w$]+)\\}",
+      "op": "insert-before",
+      "template": "{label:\"{{switchLabel}}\",testId:\"{{switchTestId}}\",onClick:()=>{if(typeof window.__mcaPicker==='function')window.__mcaPicker();else $1}},",
+      "postAssert": "{{switchTestId}}",
+      "feature": "adding accounts"
+    },
+    {
+      "id": "mca-bridge",
+      "comment": "Not at the end of the page: these names do not exist there.",
+      "marker": "/*mca-bridge*/",
+      "pattern": "const\\{dispatch:{{dispatch}},getState:{{getState}}\\}=",
+      "op": "insert-after",
+      "afterChar": ";",
+      "snippet": "spa/mca-bridge.js",
+      "postAssert": "window\\.__mca=\\{dispatch:"
+    },
+    {
+      "id": "mca-bye",
+      "marker": "/*mca-bye*/",
+      "pattern": "finally\\{([\\w$]+)\\.sendLoginWithStoredAuthJagexAccountEvent\\(([\\w$]+)\\)\\}\\}",
+      "op": "replace",
+      "template": "finally{$1.sendLoginWithStoredAuthJagexAccountEvent($2)}if($2)break}/*mca-bye*/",
+      "postAssert": "if\\([\\w$]+\\)break\\}/\\*mca-bye\\*/"
+    },
+    {
+      "id": "mca-guard",
+      "marker": "/*mca-guard*/",
+      "pattern": "const ([\\w$]+)=new [\\w$]+\\(\"postMessage did not pass schema validation\"\\);([\\w$]+)\\.error\\(\\1,([\\w$]+)\\.error\\),[\\w$]+\\(\"Unable to process postMessage\",\\1\\),[\\w$]+\\([\\w$]+\\(\\[\"networkError\"\\]\\)\\);return\\}",
+      "op": "replace",
+      "template": "$2.warn(\"Ignoring invalid postMessage (mca-guard)\",$3.error);return}/*mca-guard*/",
+      "postAssert": "Ignoring invalid postMessage \\(mca-guard\\)",
+      "feature": "cancelling a sign-in"
+    },
+    {
+      "id": "mca-picker",
+      "needs": ["accountId", "accessToken", "accessTokenExpiry", "refreshToken", "idToken", "credentials", "credentialsList", "gameSessionId", "sessionId", "jagexAccount", "isInitialAuth", "openIdConfig", "runeScapeAccountIds", "runeScapeAccountIdToAccount", "displayName", "verifier", "nonce", "STARTING", "POPUP_OPEN", "FETCH_GAME_SESSION_ID", "WAITING_FOR_GAME_SESSION_ID"],
+      "marker": "/*mca-picker2*/",
+      "atEnd": true,
+      "beforeLast": "//# sourceMappingURL=",
+      "op": "insert-before",
+      "snippet": "spa/mca-picker.js",
+      "tokens": {
+        "SESS": "spa/mca-sess.js"
+      },
+      "suffix": "\n",
+      "postAssert": "window\\.__mcaPicker=function"
+    },
+    {
+      "id": "mca8",
+      "needs": ["credentials", "credentialsList", "gameSessionId", "idToken", "refreshToken"],
+      "marker": "/*mca8*/",
+      "pattern": "([\\w$]+)=\\(([\\w$]+),([\\w$]+),([\\w$]+)\\)=>\\{const ([\\w$]+)=({{jagexAccount}})\\(\\2\\.getState\\(\\)\\);if\\(!\\5\\)\\{[^{}]{0,200}\\}[\\s\\S]{0,200}?({{saveCredentials}})\\(",
+      "op": "replace",
+      "regionFrom": "=>{",
+      "regionBalanced": true,
+      "snippet": "spa/mca8-save.js",
+      "tokens": {
+        "SESS": "spa/mca-sess.js"
+      },
+      "postAssert": "gameSessionId:sid\\?\\?null\\}\\}\\)\\}\\)\\(\\)/\\*mca8\\*/"
+    },
+    {
+      "id": "mca-charguard",
+      "marker": "/*mca-charguard*/",
+      "pattern": "const ([\\w$]+)=await ([\\w$]+)\\(([\\w$]+),([\\w$]+)\\);\\1&&([\\w$]+)\\(([\\w$]+)\\(\\{characters:\\1\\}\\)\\)",
+      "op": "replace",
+      "template": "const $1=await $2($3,$4);window.__mca&&window.__mca.charFetch&&window.__mca.charFetch($4,$1);window.__mcaCharResp=$1;$1&&(!window.__mca||!window.__mca.charOk||window.__mca.charOk($4,$1))&&$5($6({characters:$1}))||($1||console.log('[mca] charguard: sid='+String($4).slice(0,4)+' n=0 -> NULLFETCH'))/*mca-charguard*/",
+      "postAssert": "charOk\\([\\w$]+,[\\w$]+\\)\\)&&[\\w$]+\\([\\w$]+\\(\\{characters:"
+    },
+    {
+      "id": "mca-name",
+      "marker": "/*mca-name*/",
+      "pattern": "const ([\\w$]+)=await ([\\w$]+)\\(([\\w$]+),([\\w$]+),([\\w$]+)\\.environment\\);([\\w$]+)\\(([\\w$]+)\\(\\{\\.\\.\\.\\1\\}\\)\\)",
+      "op": "replace",
+      "template": "const $1=await $2($3,$4,$5.environment);(!window.__mca||!window.__mca.gotName||window.__mca.gotName($3,$1))&&$6($7({...$1}))/*mca-name*/",
+      "postAssert": "gotName\\([\\w$]+,[\\w$]+\\)\\)&&",
+      "feature": "account names"
+    },
+    {
+      "id": "mca-charcache",
+      "marker": "/*mca-charcache*/",
+      "pattern": "async function ([\\w$]+)\\(\\{sessionId:([\\w$]+),environment:([\\w$]+),cacheExpiryTimeMs:([\\w$]+)\\}\\)\\{const ([\\w$]+)=await ([\\w$]+)\\(([\\w$]+),([\\w$]+)\\);return ([\\w$]+)\\.success\\?\\(([\\w$]+)\\(([\\w$]+)\\.value,([\\w$]+),((?:[^()]|\\([^()]*\\))+)\\),([\\w$]+)\\.value\\)",
+      "op": "replace",
+      "template": "async function $1({sessionId:$2,environment:$3,cacheExpiryTimeMs:$4}){const $5=await $6($7,$8);if($9.success&&window.__mca&&window.__mca.charCacheClear)window.__mca.charCacheClear();return $9.success?($10($11.value,$12,$13),$14.value)/*mca-charcache*/",
+      "postAssert": "charCacheClear\\(\\)"
+    },
+    {
+      "id": "mca-logout-prune",
+      "needs": ["credentials", "credentialsList", "gameSessionId", "idToken", "refreshToken", "accountId"],
+      "marker": "/*mca9a*/",
+      "pattern": "{{logout}}=([\\w$]+)=>async\\((?:(?!finally\\{)[\\s\\S]){0,2000}?finally\\{",
+      "op": "insert-after",
+      "snippet": "spa/mca9a-prune.js",
+      "tokens": {
+        "SESS": "spa/mca-sess.js"
+      },
+      "postAssert": "tc\\(x\\)!==[\\w$]+\\.accountId"
+    },
+    {
+      "id": "mca-watcher",
+      "marker": "secrets\"),void 0",
+      "pattern": "clearing all secrets\"\\),([\\w$]+)\\([\\w$]+\\.environment\\)",
+      "match": "all",
+      "op": "replace",
+      "requireCount": 2,
+      "template": "clearing all secrets\"),void 0",
+      "postAssert": "clearing all secrets\"\\),void 0"
+    },
+    {
+      "id": "mca-loader",
+      "optional": true,
+      "pattern": "if\\(![\\w$]+\\)throw new Error\\(\"Jagex credential found but no game session ID\"\\);",
+      "op": "replace",
+      "template": ""
+    },
+    {
+      "id": "mca-startsession",
+      "needs": ["accountId", "credentialsList", "gameSessionId", "idToken"],
+      "comment": "Gives each account its own session. When only that has expired, start without one: the launcher rejects the account, and with the same session for all of them it then deletes every account.",
+      "marker": "/*mca-startsession*/",
+      "pattern": "(\\{accountId:([\\w$]+)\\}=[\\w$]+\\([\\w$]+\\.idToken\\),)([\\w$]+)=([\\w$]+)\\.gameSessionId;\\3&&await ({{checkSession}})\\(\\3,([\\w$]+)\\),await",
+      "op": "replace",
+      "snippet": "spa/mca-start.js",
+      "tokens": {
+        "SESS": "spa/mca-sess.js"
+      },
+      "postAssert": "/\\*mca-startsession\\*/;await"
+    },
+    {
+      "id": "mca12",
+      "needs": ["accountId", "updateOnly", "updateAvailable", "status"],
+      "marker": "/*mca12*/",
+      "pattern": "([\\w$]+)=>\\(([\\w$]+),([\\w$]+)\\)=>\\{if\\(!\\2\\)\\{(?:(?!=>)[\\s\\S]){0,400}?[\\w$]+\\(\\1,null,\\2\\),[\\w$]+\\([\\w$]+\\.[\\w$]+\\(\\2,[\\w$]+\\.CACHED\\)\\)",
+      "op": "replace",
+      "snippet": "spa/mca12-hook.js",
+      "tokens": {
+        "SESS": "spa/mca-sess.js"
+      },
+      "comment": "The pattern leaves out the closing brace of the branch, so that the snippet ends up inside it.",
+      "postAssert": "/\\*mca12\\*/"
+    }
+  ]
+}
