@@ -61,7 +61,7 @@ jobs:
 
       - name: Install the engine
         working-directory: engine
-        # The builds after this use the engine of that version, also when pom.xml still names the one before.
+        # The builds after this use exactly this engine, not a newer one that the cache may have.
         run: |
           ./mvnw.cmd -B -ntp clean install -DskipTests
           version="$(sed -n 's:^  <version>\([0-9.]*\)</version>.*:\1:p' pom.xml)"
@@ -119,7 +119,7 @@ jobs:
 
       - name: Install the engine
         working-directory: engine
-        # The builds after this use the engine of that version, also when pom.xml still names the one before.
+        # The builds after this use exactly this engine, not a newer one that the cache may have.
         run: |
           ./mvnw.cmd -B -ntp clean install -DskipLauncherTests
           version="$(sed -n 's:^  <version>\([0-9.]*\)</version>.*:\1:p' pom.xml)"
