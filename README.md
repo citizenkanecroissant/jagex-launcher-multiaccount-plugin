@@ -38,7 +38,7 @@ This is for developers. You need Windows, JDK 21 or newer for the engine (this p
 `jagex-launcher-patching-engine` checked out next to this repo. The Maven wrapper downloads Maven itself. The tests also need
 Node.js; GitHub runs them with version 24.
 
-1. Install the engine into your local Maven repository. Repeat this whenever the engine changes.
+1. Install the engine into your local Maven repository. Repeat this whenever the engine changes: the build uses the newest version that is there.
 
    ```powershell
    cd ..\jagex-launcher-patching-engine
