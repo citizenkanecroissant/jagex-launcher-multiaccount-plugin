@@ -5,8 +5,9 @@ A plugin that lets the Jagex Launcher keep several Jagex accounts and switch bet
 - a **Jagex account** list above **Game client**, to switch to another account or remove one;
 - **Add Jagex account** in the account menu, which signs in to another account and keeps the current one.
 
-Accounts stay signed in, and switching loads the characters of the chosen account. When an account's sign-in has expired, the
-list shows **Expired - Relog**, after its name if that is known: `Name#123 (Expired - Relog)`. Click it to sign in again.
+![At the left the account menu with Add Jagex account, at the right the open Jagex account list](docs/images/accounts.png)
+
+Accounts stay signed in, and switching loads the characters of the chosen account.
 
 > Not made or approved by Jagex. It changes the Jagex Launcher on your PC, so using it is at your own risk.
 
