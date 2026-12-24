@@ -46,7 +46,7 @@
     <datastoreDir>${project.build.directory}/datastore</datastoreDir>
 
     <!-- Installed into ~/.m2 by "mvnw install" in jagex-launcher-patching-engine. -->
-    <engine.version>0.0.5</engine.version>
+    <engine.version>0.0.6</engine.version>
 
     <!-- The Jagex Launcher that this was tested with, for the launcher's update screen. The release workflow fills it in. -->
     <testedLauncher.version/>
