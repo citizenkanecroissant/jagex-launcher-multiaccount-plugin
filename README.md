@@ -15,6 +15,7 @@ Accounts stay signed in, and switching loads the characters of the chosen accoun
 |---|---|
 | [`jagex-launcher-patching-engine`](https://github.com/citizenkanecroissant/jagex-launcher-patching-engine) | The engine, which changes the launcher. This plugin needs it |
 | **This one** | The plugin for several accounts |
+| [`jagex-launcher-custom-client-plugin`](https://github.com/citizenkanecroissant/jagex-launcher-custom-client-plugin) | Another plugin, which adds a client of your own. Not needed here |
 
 - [For players](#for-players)
 - [Quick start](#quick-start)
